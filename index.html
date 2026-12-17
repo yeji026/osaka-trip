@@ -584,6 +584,17 @@ const TK='osaka-tools-v1';
 let T={}; try{ T=JSON.parse(localStorage.getItem(TK)||'{}')||{}; }catch(e){ T={}; }
 const put=()=>{ try{ localStorage.setItem(TK, JSON.stringify(T)); }catch(e){} };
 const P=[
+ ['안녕하세요 (낮)','곤니치와','Hello','こんにちは'],
+ ['안녕하세요 (저녁)','곰방와','Good evening','こんばんは'],
+ ['안녕하세요 (아침)','오하요- 고자이마스','Good morning','おはようございます'],
+ ['감사합니다','아리가토- 고자이마스','Thank you','ありがとうございます'],
+ ['저기요 / 실례합니다','스미마셍','Excuse me','すみません'],
+ ['죄송합니다','고멘나사이','I\'m sorry','ごめんなさい'],
+ ['네 / 아니요','하이 / 이-에','Yes / No','はい / いいえ'],
+ ['괜찮아요','다이죠-부 데스','It\'s okay','大丈夫です'],
+ ['잘 먹겠습니다','이타다키마스','(before eating)','いただきます'],
+ ['잘 먹었습니다','고치소-사마 데시타','Thank you for the meal','ごちそうさまでした'],
+ ['한국어 / 영어 메뉴 있나요?','캉코쿠고 / 에-고노 메뉴- 아리마스카?','Korean / English menu?','韓国語 / 英語のメニューありますか？'],
  ['카드 되나요?','카-도와 츠카에마스카?','Can I pay by card?','カードは使えますか？'],
  ['현금만 되나요?','겐킨노미 데스카?','Cash only?','現金のみですか？'],
  ['2명이에요','후타리 데스','Two people, please','二人です'],
