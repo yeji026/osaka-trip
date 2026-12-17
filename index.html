@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오사카·교토 여행</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: 앱형 단일 컬럼 — 상단 헤더, 날짜 탭, 지도 카드, 타임라인, 하단 탭바 */
+:root{
+  --bg:#eef0f3; --surface:#ffffff; --surface2:#f6f7f9; --ink:#172033; --muted:#5b6476; --line:#dde1e8;
+  --indigo:#25386e; --vermilion:#d9432a; --matcha:#4f7a3a; --amber:#9a6a0c; --plum:#6b4d8a; --slate:#6a7385;
+  --indigo-bg:#e4e9f6; --vermilion-bg:#fbe6e1; --matcha-bg:#e5efdc; --amber-bg:#f6ecd4; --plum-bg:#ece5f4; --slate-bg:#e8eaee;
+  --mapbg:#f3f5f1; --water:#9cc3e4; --display:"Gowun Batang","Noto Serif KR",serif; --body:"Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10131a; --surface:#1a1e28; --surface2:#222736; --ink:#e8ebf1; --muted:#a0a8b8; --line:#2d3343;
+  --indigo:#9fb2ec; --vermilion:#f2876f; --matcha:#a2c98a; --amber:#e3c07a; --plum:#c4a8e4; --slate:#a7afbf;
+  --indigo-bg:#222b45; --vermilion-bg:#3b2420; --matcha-bg:#22301c; --amber-bg:#352c19; --plum-bg:#2e2540; --slate-bg:#262b36;
+  --mapbg:#161b22; --water:#2f5675; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#10131a; --surface:#1a1e28; --surface2:#222736; --ink:#e8ebf1; --muted:#a0a8b8; --line:#2d3343;
+  --indigo:#9fb2ec; --vermilion:#f2876f; --matcha:#a2c98a; --amber:#e3c07a; --plum:#c4a8e4; --slate:#a7afbf;
+  --indigo-bg:#222b45; --vermilion-bg:#3b2420; --matcha-bg:#22301c; --amber-bg:#352c19; --plum-bg:#2e2540; --slate-bg:#262b36;
+  --mapbg:#161b22; --water:#2f5675; color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;padding-bottom:84px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--vermilion);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+header.top{background:var(--indigo);color:#fff;padding:18px 0 14px}
+:root[data-theme="dark"] header.top{background:#1d2a52}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) header.top{background:#1d2a52}}
+.top .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.top h1{font-family:var(--display);font-size:24px;margin:0;line-height:1.2}
+.top p{margin:2px 0 0;font-size:13px;opacity:.85}
+.editbtn{border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;white-space:nowrap}
+.editbtn[aria-pressed="true"]{background:#fff;color:var(--indigo)}
+.view{display:none;padding-top:14px}
+.view.on{display:grid;gap:14px}
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 4px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.daychip{flex:0 0 auto;scroll-snap-align:start;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 12px;text-align:left;min-width:92px}
+.daychip b{display:block;font-size:14px}
+.daychip span{font-size:12px;color:var(--muted)}
+.daychip[aria-selected="true"]{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.daychip[aria-selected="true"] span{color:rgba(255,255,255,.8)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.summary{display:grid;gap:8px}
+.summary h2{font-family:var(--display);font-size:21px;margin:0;line-height:1.3;text-wrap:balance}
+.facts{display:flex;flex-wrap:wrap;gap:6px}
+.fact{font-size:12px;background:var(--surface2);border-radius:8px;padding:3px 8px;color:var(--muted)}
+.fact b{color:var(--ink);font-weight:700}
+.mapcard{padding:0;overflow:hidden}
+.mapcard svg{display:block;width:100%;height:auto;background:var(--mapbg)}
+.mapfoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--line)}
+.mapfoot small{color:var(--muted);font-size:12px}
+.btn{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:500;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn:hover{border-color:var(--indigo)}
+.btn.primary{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.btn.warn{color:var(--vermilion);border-color:var(--vermilion)}
+.btn svg{width:14px;height:14px;flex:0 0 auto}
+ol.tl{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.leg{display:flex;align-items:center;gap:8px;padding:6px 0 6px 18px;margin-left:18px;border-left:2px dashed var(--line);font-size:13px;color:var(--muted);flex-wrap:wrap}
+.leg.walk{border-left-style:dotted}
+.leg .mode{font-weight:700;color:var(--ink)}
+.leg a{font-size:12px;padding:2px 9px}
+.stop{display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:start}
+.pin{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;background:var(--slate);margin-top:6px;font-variant-numeric:tabular-nums}
+.stop .body{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--slate);border-radius:12px;padding:10px 12px;display:grid;gap:6px;min-width:0}
+.stop.flash .body{box-shadow:0 0 0 3px var(--vermilion)}
+.row1{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.time{font-variant-numeric:tabular-nums;font-weight:700;font-size:14px;color:var(--muted)}
+.stop h3{margin:0;font-size:16px;line-height:1.35}
+.stop p{margin:0;font-size:13.5px;color:var(--muted)}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--muted);align-items:center}
+.ok{color:var(--matcha);font-weight:700}
+.closed{color:var(--vermilion);font-weight:700}
+.links{display:flex;flex-wrap:wrap;gap:6px}
+.editrow{display:none;gap:6px;flex-wrap:wrap;padding-top:4px;border-top:1px dashed var(--line)}
+body.editing .editrow{display:flex}
+.c-sight .pin{background:var(--indigo)} .c-sight .body{border-left-color:var(--indigo)} .c-sight .tag{background:var(--indigo-bg);color:var(--indigo)}
+.c-food .pin{background:var(--vermilion)} .c-food .body{border-left-color:var(--vermilion)} .c-food .tag{background:var(--vermilion-bg);color:var(--vermilion)}
+.c-cafe .pin{background:var(--matcha)} .c-cafe .body{border-left-color:var(--matcha)} .c-cafe .tag{background:var(--matcha-bg);color:var(--matcha)}
+.c-shop .pin{background:var(--amber)} .c-shop .body{border-left-color:var(--amber)} .c-shop .tag{background:var(--amber-bg);color:var(--amber)}
+.c-stay .pin{background:var(--plum)} .c-stay .body{border-left-color:var(--plum)} .c-stay .tag{background:var(--plum-bg);color:var(--plum)}
+.c-move .pin{background:var(--slate)} .c-move .body{border-left-color:var(--slate)} .c-move .tag{background:var(--slate-bg);color:var(--slate)}
+.addstop{display:none;margin-top:12px;width:100%;justify-content:center;padding:10px;border-style:dashed}
+body.editing .addstop{display:flex}
+.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.seg button{flex:1;border:0;background:transparent;border-radius:999px;padding:6px 0;font-size:14px;font-weight:500;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--indigo);color:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--vermilion);border-color:var(--vermilion);color:#fff}
+.note{font-size:12.5px;color:var(--muted);margin:0}
+.rlist{display:grid;gap:10px}
+.rcard{display:grid;gap:6px}
+.rhead{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.rhead h3{margin:0;font-size:16px;line-height:1.35}
+.rhead .en{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.score{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.score b{font-size:16px;color:var(--vermilion)}
+.score small{display:block;font-size:11.5px;color:var(--muted)}
+.trip-hours{display:flex;gap:4px;flex-wrap:wrap}
+.dh{font-size:11px;border-radius:6px;padding:1px 6px;background:var(--surface2);color:var(--muted);font-variant-numeric:tabular-nums}
+.dh.x{background:var(--vermilion-bg);color:var(--vermilion);font-weight:700}
+.info h3{font-family:var(--display);font-size:18px;margin:0 0 6px}
+.info ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}
+.info li b{color:var(--ink)}
+.info details.secret{margin-top:10px;border-top:1px dashed var(--line,#ddd);padding-top:8px;font-size:14px}
+.info details.secret summary{cursor:pointer;font-weight:600}
+.info details.secret ol{margin:8px 0 0;padding-left:18px;display:grid;gap:4px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);z-index:20}
+nav.tabs .wrap{display:flex}
+nav.tabs button{flex:1;border:0;background:transparent;padding:10px 0 12px;font-size:12px;font-weight:700;color:var(--muted);display:grid;justify-items:center;gap:2px}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button[aria-selected="true"]{color:var(--vermilion)}
+.savebar{position:fixed;left:50%;transform:translateX(-50%);bottom:74px;z-index:30;display:none;gap:8px;align-items:center;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 8px 8px 16px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:calc(100% - 32px)}
+.savebar.show{display:flex}
+.savebar button{border:0;border-radius:999px;padding:6px 14px;font-weight:700;background:var(--vermilion);color:#fff}
+.savebar button.ghost{background:transparent;color:var(--bg);opacity:.8}
+.modal{position:fixed;inset:0;background:rgba(10,14,22,.5);display:none;align-items:flex-end;justify-content:center;z-index:40}
+.modal.show{display:flex}
+.sheet{background:var(--surface);width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:18px 16px 22px;display:grid;gap:12px;max-height:88%;overflow:auto}
+.sheet h3{margin:0;font-family:var(--display);font-size:19px}
+.field{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.field input,.field select,.field textarea{border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:9px 10px;font-size:15px;color:var(--ink);width:100%}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sheetbtns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:13px;z-index:50;display:none}
+.toast.show{display:block}
+.offmap{font-size:12px;color:var(--muted);padding:8px 14px 0}
+.tools h3{font-family:var(--display);font-size:18px;margin:0 0 8px}
+.phr{display:grid;gap:8px}
+.phr button{all:unset;cursor:pointer;display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);box-sizing:border-box;width:100%}
+.phr .k{font-weight:700;font-size:15px}.phr .r{color:var(--vermilion);font-size:14px}.phr .e{color:var(--muted);font-size:12.5px}
+.bigjp{font-size:34px;line-height:1.4;font-weight:700;text-align:center;padding:18px 6px;word-break:keep-all}
+.ck{display:grid;gap:6px}
+.ck label{display:flex;gap:10px;align-items:center;font-size:14.5px;padding:4px 0}
+.ck input{width:20px;height:20px;accent-color:var(--vermilion)}
+.ck label.done span{text-decoration:line-through;color:var(--muted)}
+.addrow{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.addrow input,.addrow select{border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:8px;font-size:14px;color:var(--ink);min-width:0}
+.addrow input{flex:1}
+.exp{display:grid;gap:4px;margin-top:8px;font-size:14px}
+.exp div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:4px 0}
+.exp button{border:0;background:none;color:var(--muted);font-size:13px}
+.tot{font-size:15px;margin-top:8px;display:grid;gap:2px}
+.tot b{color:var(--vermilion);font-size:18px}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div><h1>오사카·교토 4박5일</h1><p>2026.12.17(목) – 12.21(월) · 대한항공 김포 ⇄ 간사이</p></div>
+  <button class="editbtn" id="editToggle" aria-pressed="false">편집</button>
+</div></header>
+
+<main class="wrap">
+  <section class="view on" id="v-plan" aria-label="일정">
+    <div class="days" id="days" role="tablist" aria-label="날짜"></div>
+    <div class="card summary" id="summary"></div>
+    <div class="card mapcard" id="mapcard"></div>
+    <ol class="tl" id="timeline"></ol>
+    <button class="btn addstop" id="addStop">+ 이 날에 장소 추가</button>
+  </section>
+
+  <section class="view" id="v-food" aria-label="맛집">
+    <div class="seg" id="citySeg">
+      <button aria-pressed="true" data-city="all">전체</button>
+      <button aria-pressed="false" data-city="오사카">오사카</button>
+      <button aria-pressed="false" data-city="교토">교토</button>
+    </div>
+    <div class="chips" id="genreChips"></div>
+    <p class="note">구글 평점 4.5 이상, 리뷰 1,000개 이상인 곳만 골랐어요. 리쿠로 오지상만 예외예요. 칸마다 여행 날짜별 영업시간이 나와요.</p>
+    <div class="rlist" id="rlist"></div>
+  </section>
+
+  <section class="view info" id="v-info" aria-label="여행 정보">
+    <div class="card"><h3>항공</h3><ul>
+      <li><b>가는 편</b> 12/17(목) 16:50 김포 → 18:40 간사이 (대한항공)</li>
+      <li><b>오는 편</b> 12/21(월) 19:55 간사이 → 21:55 김포 (대한항공)</li>
+      <li><b>라피트</b> 클룩 왕복 예약 완료(46,400원). 도착날 20:00쯤 · 귀국날 난바 17:00 (출발 5분 전까지 2회 변경 가능)</li><li><b>교토 가는 법</b> 사카이스지선 마쓰야마치 → 기타하마, 게이한 전철. 특급은 후시미이나리역에 안 서요 → 단바바시에서 보통으로 환승. 돌아올 땐 기온시조 22시 반 전 출발.</li><li><b>면세 환급</b> 같은 가게·같은 날 세전 5,000엔 이상. 공항에서 짐 부치기 전에 세관 키오스크 먼저.</li></ul></div>
+    <div class="card"><h3>숙소 · 12/17~21 (4박)</h3><ul>
+      <li><b>unito residence SHINSAIBASHI East 501호</b> (에어비앤비)</li>
+      <li>大阪市中央区松屋町住吉1-4 アプリーレ松屋町 · 마쓰야마치역 도보 7분</li>
+      <li><b>체크인</b> 16시부터 (셀프) · <b>체크아웃</b> 오전 10시</li>
+      <li><a href="https://www.google.com/maps/search/?api=1&amp;query=34.6781158,135.5122485&amp;query_place_id=ChIJAXKsCjvnAGARX_BOawUXLr4" target="_blank" rel="noopener">구글지도에서 보기</a> · <a href="https://tremendous-pudding-6fc.notion.site/501-Welcome-Guide-33daef181c278045b85fecbe7aeceb95" target="_blank" rel="noopener">숙소 안내 가이드 (Wi-Fi 등)</a></li></ul>
+      <p class="note" style="margin-top:8px">체크인 방법·비밀번호는 에어비앤비 메시지와 숙소 안내 가이드에서 확인하세요.</p></div>
+    <div class="card"><h3>숙소 메모</h3><ul>
+      <li><b>수건은 1인 1세트, 4박 동안 교체 없음</b> → 여분 수건 챙기기.</li>
+      <li>있는 것: 샴푸·린스·바디워시·핸드워시, 휴지, 슬리퍼, 옷걸이, 주방용품.</li>
+      <li>없는 것: 칫솔·치약 (목록에 없음). 머무는 동안 청소·보충 없음.</li>
+      <li>건물 전체 금연(전자담배 포함). 21시~7시 소음 주의.</li>
+      <li>마지막 날은 10시 체크아웃 → <b>난카이 난바역 코인로커</b>에 캐리어.</li></ul></div>
+    <div class="card"><h3>12월 날씨</h3><ul>
+      <li>오후 4시 45분쯤 해가 져요. 야외 관광은 낮에 몰아서 하세요.</li>
+      <li>아침저녁 0~5℃. 후시미 이나리 가는 아침에는 단단히 입으세요.</li><li>예보: 18일(금) 교토 흐림·낮 14℃, 19일(토) 밤부터 비, 20일(일) 비 → 20일은 아케이드·실내 위주.</li></ul></div>
+    <div class="card"><h3>저장 방법</h3><ul>
+      <li>위의 <b>편집</b>을 누르면 장소 순서 바꾸기, 수정, 삭제, 추가를 할 수 있어요.</li>
+      <li>바꾼 뒤 아래에 뜨는 <b>저장</b>을 누르면 다른 기기에서 열어도 같은 일정이 보여요.</li>
+      <li>맛집 탭에서 <b>일정에 추가</b>를 누르면 원하는 날에 바로 넣을 수 있어요.</li></ul></div>
+  </section>
+  <section class="view tools" id="v-tools" aria-label="여행 도구">
+    <div class="card"><h3>일본어 한마디</h3><p class="note">누르면 일본어가 크게 나와요. 직원에게 화면을 보여주세요.</p><div class="phr" id="phr"></div></div>
+    <div class="card"><h3>예약 · 할 일</h3><div class="ck" id="ck-res"></div></div>
+    <div class="card"><h3>꼭 먹기</h3><div class="ck" id="ck-eat"></div></div>
+    <div class="card"><h3>찍어올 컷</h3><div class="ck" id="ck-shot"></div></div>
+    <div class="card"><h3>쇼핑 리스트</h3><div class="ck" id="ck-shop"></div>
+      <div class="addrow"><input id="shopIn" placeholder="살 것 추가"><button class="btn" id="shopAdd">추가</button></div></div>
+    <div class="card"><h3>지출 기록</h3>
+      <div class="addrow"><input id="exName" placeholder="항목 (예: 가와토 점심)"><input id="exAmt" inputmode="numeric" placeholder="금액" style="max-width:90px"><select id="exCur"><option value="JPY">엔</option><option value="KRW">원</option></select><button class="btn" id="exAdd">+</button></div>
+      <div class="exp" id="exList"></div>
+      <div class="tot" id="exTot"></div>
+      <label class="field" style="margin-top:8px">환율 (100엔당 원)<input id="exRate" inputmode="decimal"></label></div>
+    <div class="card"><h3>준비물</h3><div class="ck" id="ck-pack"></div></div>
+  </section>
+</main>
+
+<div class="savebar" id="savebar" role="status"><span id="saveMsg">바뀐 내용이 있어요</span><button class="ghost" id="discardBtn">되돌리기</button><button id="saveBtn">저장</button></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="modal" id="modal" aria-hidden="true"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<nav class="tabs" aria-label="메뉴"><div class="wrap" role="tablist">
+  <button role="tab" aria-selected="true" data-view="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>일정</button>
+  <button role="tab" aria-selected="false" data-view="food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 2v8a2 2 0 0 0 4 0V2M9 10v12M17 2c-2 2-3 5-3 8h3v12"/></svg>맛집</button>
+  <button role="tab" aria-selected="false" data-view="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>정보</button>
+  <button role="tab" aria-selected="false" data-view="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>도구</button>
+</div></nav>
+
+<script id="trip-state" type="application/json">{"v": 1, "days": [{"date": "2026-12-17", "label": "12/17 목", "title": "도착 · 토후지 숙성회", "area": "오사카", "stay": "숙소 · unito 신사이바시 East 501", "stops": [{"time": "16:50", "cat": "move", "name": "김포공항 출발", "desc": "대한항공 김포 → 간사이", "lat": 37.5587, "lng": 126.7945, "q": "Gimpo International Airport"}, {"time": "18:40", "cat": "move", "name": "간사이공항 도착", "desc": "입국심사·짐 찾으면서 라피트 좌석 지정 (5분 전까지 변경 가능)", "lat": 34.432, "lng": 135.2304, "q": "Kansai International Airport", "move": {"mode": "flight", "min": 110, "text": "비행기 약 1시간 50분"}}, {"time": "20:00", "cat": "move", "name": "라피트 탑승 (예약 20:00쯤)", "desc": "클룩 QR · 짐 빨리 나오면 앞 열차로 변경", "lat": 34.432, "lng": 135.2304, "q": "Nankai Kansai Airport Station", "move": {"mode": "walk", "min": 10, "text": "난카이 간사이공항역"}}, {"time": "20:40", "cat": "move", "name": "난카이 난바역 코인로커", "desc": "캐리어 보관 후 저녁", "lat": 34.6662, "lng": 135.5005, "q": "Nankai Namba Station", "move": {"mode": "train", "min": 40, "text": "라피트 약 40분"}}, {"time": "21:00", "cat": "food", "name": "우라난바 스시 토후지", "desc": "저녁 · 숙성 참다랑어·붉은 식초 밥. 20:45~21:00 예약 추천, 23:30 마감", "lat": 34.666465, "lng": 135.5049916, "q": "Ura Namba Sushi Tofuji", "move": {"mode": "walk", "min": 10, "text": "도보 약 10분"}}, {"time": "22:40", "cat": "stay", "name": "숙소 체크인", "desc": "코인로커에서 짐 찾고 택시 약 10분 (1,000엔 안팎)", "lat": 34.6781158, "lng": 135.5122485, "q": "unito residence SHINSAIBASHI East", "move": {"mode": "taxi", "min": 20, "text": "난바역 코인로커 → 택시 약 10분"}}]}, {"date": "2026-12-18", "label": "12/18 금", "title": "교토 당일치기 · 후시미 이나리 · 기온", "area": "교토", "stay": "숙소 · unito 신사이바시 East 501", "stops": [{"time": "07:30", "cat": "move", "name": "숙소 출발", "desc": "마쓰야마치역까지 도보 7분", "lat": 34.6781158, "lng": 135.5122485, "q": "unito residence SHINSAIBASHI East"}, {"time": "08:30", "cat": "sight", "name": "후시미 이나리 대사", "desc": "센본도리이까지만 봐도 충분. 아침이라 사람 적어요", "lat": 34.9671, "lng": 135.7727, "q": "Fushimi Inari Taisha", "move": {"mode": "train", "min": 60, "text": "사카이스지선 → 기타하마, 게이한 특급 → 단바바시에서 보통 열차로 갈아타고 후시미이나리역 · 약 1시간"}}, {"time": "10:15", "cat": "cafe", "name": "청수사 근처 라떼", "desc": "here 교토 기요미즈(8:30~) 또는 ROOT2(흑밀 라떼). 히가시야마·경내에서는 걸으며 마시지 않기", "lat": 34.9968, "lng": 135.7795, "q": "here Kyoto Kiyomizu", "move": {"mode": "taxi", "min": 15, "text": "택시 약 15분 (게이한 → 기요미즈고조역 + 도보도 가능)"}}, {"time": "10:45", "cat": "sight", "name": "기요미즈데라 (청수사)", "desc": "본당 나무 무대에서 교토 시내 전망", "lat": 34.9949, "lng": 135.785, "q": "Kiyomizu-dera", "move": {"mode": "walk", "min": 10, "text": "도보 약 10분"}}, {"time": "11:45", "cat": "sight", "name": "산넨자카 · 니넨자카", "desc": "돌계단 골목을 따라 기온 쪽으로 걸어 내려가요", "lat": 34.9965, "lng": 135.781, "q": "Sannenzaka", "move": {"mode": "walk", "min": 5, "text": "도보 약 5분"}}, {"time": "12:30", "cat": "food", "name": "기온 장어 가와토 (祇園 鰻 川藤)", "desc": "점심 · 예약 확정. 관서식 숯불 장어·히츠마부시. 타베로그 3.53, 금연. 늦으면 꼭 연락", "lat": 35.0008, "lng": 135.7752, "q": "祇園 鰻 川藤", "move": {"mode": "walk", "min": 20, "text": "하나미코지 남쪽까지 도보 약 20분"}}, {"time": "14:15", "cat": "sight", "name": "야사카 신사", "desc": "주홍색 누문, 기온 거리와 이어져요", "lat": 35.0037, "lng": 135.7786, "q": "Yasaka Shrine", "move": {"mode": "walk", "min": 8, "text": "도보 약 8분"}}, {"time": "15:00", "cat": "shop", "name": "니시키 시장", "desc": "간식 먹으면서 구경. 상점은 5시쯤 닫아요", "lat": 35.005, "lng": 135.7649, "q": "Nishiki Market", "move": {"mode": "walk", "min": 15, "text": "시조대교 건너 도보 약 15분"}}, {"time": "16:15", "cat": "shop", "name": "데라마치 · 신쿄고쿠 상점가", "desc": "잡화, 기념품, 드럭스토어. 커피는 2050 커피", "lat": 35.006, "lng": 135.7675, "q": "Shinkyogoku Shopping Street", "move": {"mode": "walk", "min": 2, "text": "바로 옆"}}, {"time": "18:00", "cat": "food", "name": "히키니쿠토 코메 교토 (挽肉と米)", "desc": "저녁 · 숯불 함바그 + 솥밥. TableCheck '시간 등록'(1인 1,980엔 선결제, 카드만). 등록 시간에 가도 30분쯤 대기. 대안: 텐노메시 기온 본점(텐푸라, 23시까지)", "lat": 35.0053, "lng": 135.7745, "q": "挽肉と米 京都", "move": {"mode": "walk", "min": 20, "text": "기온 쪽으로 도보 약 20분"}}, {"time": "19:30", "cat": "sight", "name": "시라카와 · 다쓰미바시", "desc": "버드나무 수로와 작은 나무다리 야경. 바로 옆", "lat": 35.0052, "lng": 135.775, "q": "Tatsumi Bridge Gion", "move": {"mode": "walk", "min": 3, "text": "도보 약 3분"}}, {"time": "20:00", "cat": "sight", "name": "폰토초 · 하나미코지 밤", "desc": "등불 골목 산책, 이자카야·바에서 한잔", "lat": 35.0055, "lng": 135.7708, "q": "Pontocho Alley", "move": {"mode": "walk", "min": 8, "text": "도보 약 8분"}}, {"time": "22:00", "cat": "stay", "name": "숙소 도착", "desc": "", "lat": 34.6781158, "lng": 135.5122485, "q": "unito residence SHINSAIBASHI East", "move": {"mode": "train", "min": 60, "text": "게이한 기온시조 → 기타하마, 사카이스지선 → 마쓰야마치 · 약 1시간. 22시 반 전 출발"}}]}, {"date": "2026-12-19", "label": "12/19 토", "title": "오사카 남쪽 · 난바 · 하루카스 · 신세카이", "area": "오사카 남쪽", "stay": "숙소 · unito 신사이바시 East 501", "stops": [{"time": "10:15", "cat": "move", "name": "숙소 출발", "desc": "", "lat": 34.6781158, "lng": 135.5122485, "q": "unito residence SHINSAIBASHI East"}, {"time": "10:45", "cat": "food", "name": "기타타케 우동", "desc": "점심 · 전통 사누키 우동(사진 속 그 집). 화·수·금~일 11:00~14:30. 오픈 전 줄 서기", "lat": 34.6608, "lng": 135.5013, "q": "きたたけうどん", "move": {"mode": "train", "min": 20, "text": "사카이스지선 → 닛폰바시, 도보 · 약 20분"}}, {"time": "12:00", "cat": "shop", "name": "구로몬 시장 · 도톤보리", "desc": "시장 간식, 글리코 간판, 쇼핑. 타코야키 한 번 먹기", "lat": 34.6687, "lng": 135.5013, "q": "Dotonbori", "move": {"mode": "walk", "min": 15, "text": "도보 약 15분"}}, {"time": "14:00", "cat": "cafe", "name": "카페 · 디저트 쉬어가기", "desc": "맛집 탭 카페·디저트에서 골라요", "lat": 34.6675, "lng": 135.5005, "q": "Shinsaibashi cafe", "move": {"mode": "walk", "min": 5, "text": "도보"}}, {"time": "15:45", "cat": "sight", "name": "아베노 하루카스 300 전망대", "desc": "해 질 녘(16:45)~야경. 온라인 티켓이 더 싸요. 16층 정원은 무료", "lat": 34.6458, "lng": 135.5139, "q": "Abeno Harukas 300", "move": {"mode": "train", "min": 15, "text": "미도스지선 난바 → 덴노지 · 약 15분"}}, {"time": "17:45", "cat": "food", "name": "신세카이 쿠시카츠", "desc": "저녁 · 쿠시카츠. 소스 두 번 찍기 금지!", "rid": "ChIJeb2_BWDnAGARy0zq5dYoSfE", "move": {"mode": "walk", "min": 15, "text": "도보 약 15분"}}, {"time": "19:15", "cat": "sight", "name": "나카노시마 빛의 르네상스", "desc": "12/11~25 무료. 빛 터널(~25시), 중앙공회당 프로젝션 매핑. 비 오면 패스", "lat": 34.6935, "lng": 135.5065, "q": "Osaka City Central Public Hall", "move": {"mode": "train", "min": 20, "text": "사카이스지선 에비스초 → 기타하마 · 약 15분"}}, {"time": "21:00", "cat": "stay", "name": "숙소 도착", "desc": "", "lat": 34.6781158, "lng": 135.5122485, "q": "unito residence SHINSAIBASHI East", "move": {"mode": "train", "min": 15, "text": "기타하마 → 사카이스지선 마쓰야마치 · 약 10분"}}]}, {"date": "2026-12-20", "label": "12/20 일", "title": "오사카 북쪽 · 기타하마 · 우메다 · 덴마 (비 예보)", "area": "오사카 북쪽", "stay": "숙소 · unito 신사이바시 East 501", "stops": [{"time": "10:30", "cat": "move", "name": "숙소 출발", "desc": "비 예보 → 실내·아케이드 위주", "lat": 34.6781158, "lng": 135.5122485, "q": "unito residence SHINSAIBASHI East"}, {"time": "11:00", "cat": "cafe", "name": "MOTO COFFEE 기타하마", "desc": "강변 카페, 술 들어간 티라미수! 현금만", "lat": 34.6912, "lng": 135.5078, "q": "MOTO COFFEE Kitahama", "move": {"mode": "train", "min": 10, "text": "사카이스지선 마쓰야마치 → 기타하마 · 약 10분"}}, {"time": "12:30", "cat": "food", "name": "규카츠 모토무라 (우메다)", "desc": "점심 · 규카츠 1회 채우기. 대안: 우동보 우메다", "lat": 34.702, "lng": 135.499, "q": "Gyukatsu Motomura Umeda", "move": {"mode": "train", "min": 15, "text": "요도야바시 → 우메다 미도스지선 · 약 15분"}}, {"time": "14:00", "cat": "shop", "name": "한신 백화점 지하 · 한큐 크리스마스 마켓", "desc": "한큐 우메다 9층 크리스마스 마켓은 오늘 17시까지", "lat": 34.7036, "lng": 135.5001, "q": "Hankyu Umeda Main Store", "move": {"mode": "walk", "min": 5, "text": "도보 약 5분"}}, {"time": "16:00", "cat": "shop", "name": "덴진바시스지 상점가", "desc": "일본에서 가장 긴 아케이드(비 와도 OK). 나카무라야 고로케", "lat": 34.702, "lng": 135.5116, "q": "Tenjinbashisuji Shopping Street", "move": {"mode": "train", "min": 10, "text": "다니마치선 → 덴진바시스지로쿠초메 / 미나미모리마치 · 약 10분"}}, {"time": "18:00", "cat": "food", "name": "하루코마 스시 또는 덴마 해산물 이자카야", "desc": "저녁 · 덴마 서서 마시는 해산물 골목. 하루코마는 대기 있음", "lat": 34.7105, "lng": 135.5115, "q": "Harukoma Sushi Tenma", "move": {"mode": "walk", "min": 10, "text": "도보 약 10분"}}, {"time": "20:30", "cat": "stay", "name": "숙소 도착", "desc": "", "lat": 34.6781158, "lng": 135.5122485, "q": "unito residence SHINSAIBASHI East", "move": {"mode": "train", "min": 20, "text": "덴진바시스지로쿠초메 → 사카이스지선 마쓰야마치 · 약 15분"}}]}, {"date": "2026-12-21", "label": "12/21 월", "title": "시장 · 쇼핑 · 치즈케이크", "area": "오사카 난바", "stay": "귀국", "stops": [{"time": "09:50", "cat": "stay", "name": "체크아웃 (10시까지)", "desc": "태블릿에 예약코드 입력 → 문 잠그고 열쇠는 키박스에 (방법은 에어비앤비 메시지)", "lat": 34.6781158, "lng": 135.5122485, "q": "unito residence SHINSAIBASHI East"}, {"time": "10:15", "cat": "move", "name": "난카이 난바역 코인로커에 캐리어", "desc": "라피트 타는 곳 근처 코인로커. 큰 사이즈 700엔 안팎", "lat": 34.6662, "lng": 135.5005, "q": "Nankai Namba Station", "move": {"mode": "taxi", "min": 10, "text": "택시 약 10분 (캐리어)"}}, {"time": "10:45", "cat": "food", "name": "구로몬 시장 아침 간식", "desc": "꼬치, 과일, 해산물 조금씩", "move": {"mode": "walk", "min": 12, "text": "도보 약 12분"}, "lat": 34.6655, "lng": 135.5068, "q": "Kuromon Market"}, {"time": "11:30", "cat": "food", "name": "오코노미야키 + 타코야키", "desc": "점심 · 각각 1회 채우기. 맛집 탭 오코노미야키·타코야키에서 골라요 (와나카 센니치마에 본점 등)", "lat": 34.6652, "lng": 135.503, "q": "Takoyaki Wanaka Sennichimae", "move": {"mode": "walk", "min": 2, "text": "바로 앞"}}, {"time": "12:30", "cat": "shop", "name": "신사이바시스지 상점가", "desc": "드럭스토어·기념품 몰아서 사기", "lat": 34.675, "lng": 135.5011, "q": "Shinsaibashi-suji Shopping Street", "move": {"mode": "walk", "min": 15, "text": "도보 약 15분"}}, {"time": "14:00", "cat": "cafe", "name": "릴로 커피 로스터스", "desc": "오사카 스페셜티 커피", "rid": "ChIJ1T9unxrnAGARhtQGwQaaF-I", "move": {"mode": "walk", "min": 8, "text": "도보 약 8분"}}, {"time": "15:00", "cat": "shop", "name": "리쿠로 오지상 난바 본점", "desc": "건포도 치즈케이크 선물용. 월요일 영업", "rid": "ChIJK2A0qGznAGARxPHcddHFYYA", "move": {"mode": "walk", "min": 15, "text": "도보 약 15분"}}, {"time": "16:30", "cat": "move", "name": "코인로커에서 짐 찾기", "desc": "16:45까지 짐 찾기", "lat": 34.6662, "lng": 135.5005, "q": "Nankai Namba Station", "move": {"mode": "walk", "min": 5, "text": "도보 약 5분"}}, {"time": "17:00", "cat": "move", "name": "난카이 난바역 라피트 탑승", "desc": "예약 17:00 (상황 보고 16:30으로 당기기, 5분 전까지 변경)", "lat": 34.6662, "lng": 135.5005, "q": "Nankai Namba Station", "move": {"mode": "walk", "min": 3, "text": "바로 옆"}}, {"time": "17:37", "cat": "move", "name": "간사이공항 도착", "desc": "면세품 있으면 짐 부치기 전에 세관 키오스크 먼저! → 19:55 출발 → 21:55 김포", "lat": 34.432, "lng": 135.2304, "q": "Kansai International Airport", "move": {"mode": "train", "min": 40, "text": "라피트 약 40분"}}]}]}</script>
+<script id="restaurants" type="application/json">[{"id": "ChIJywBX7uTnAGARFYuevVnaAs4", "ko": "우나기야 하나미치 난바", "name": "Unagiya Hanamichi Namba Restaurant", "genre": "장어", "city": "오사카", "area": "난바", "note": "숯불 장어덮밥. 쉬는 시간 없이 밤 9시 반까지", "rating": 5.0, "reviews": 3324, "lat": 34.663979, "lng": 135.505254, "hours": {"1": "11:00–21:30", "2": "11:00–21:30", "3": "11:00–21:30", "4": "11:00–21:30", "5": "11:00–21:30", "6": "11:00–21:30", "0": "11:00–21:30"}}, {"id": "ChIJlWBGRaXnAGAR4EbsciCKIR8", "ko": "우나기야 하나미치 신사이바시", "name": "Unagiya Hanamichi Shinsaibashi", "genre": "장어", "city": "오사카", "area": "신사이바시", "note": "하나미치 2호점, 신사이바시 쇼핑 중에 들르기 좋아요", "rating": 5.0, "reviews": 1216, "lat": 34.669495, "lng": 135.499766, "hours": {"1": "11:00–21:30", "2": "11:00–21:30", "3": "11:00–21:30", "4": "11:00–21:30", "5": "11:00–21:30", "6": "11:00–21:30", "0": "11:00–21:30"}}, {"id": "ChIJ-8zMhvXnAGARPwljoGbLrFs", "ko": "도톤보리 구로후네 히가시신사이바시", "name": "DOTONBORI KUROFUNE Higashishinsaibashi", "genre": "장어", "city": "오사카", "area": "신사이바시", "note": "메뉴가 장어덮밥 하나. 점심(11~14시)만 해요", "rating": 4.9, "reviews": 2905, "lat": 34.670488, "lng": 135.501736, "hours": {"1": "11:00–14:00", "2": "11:00–14:00", "3": "11:00–14:00", "4": "11:00–14:00", "5": "11:00–14:00", "6": "11:00–14:00", "0": "11:00–14:00"}}, {"id": "ChIJ__-_Z5UIAWARAhKEX30FfxA", "ko": "스미야구라 시조가와라마치", "name": "Unagi Hitsumabushi Sumiyagura Kyōto Shijō Kawaramachi", "genre": "장어", "city": "교토", "area": "가와라마치", "note": "히츠마부시 전문. 마지막에 육수 부어 먹는 세트", "rating": 4.7, "reviews": 1513, "lat": 35.003404, "lng": 135.769768, "hours": {"1": "11:00–15:00, 17:00–21:00", "2": "11:00–15:00, 17:00–21:00", "3": "11:00–15:00, 17:00–21:00", "4": "11:00–15:00, 17:00–21:00", "5": "11:00–15:00, 17:00–21:00", "6": "11:00–15:00, 17:00–21:00", "0": "11:00–15:00, 17:00–21:00"}}, {"id": "ChIJqecmTbgJAWARTipaP0Cgucw", "ko": "만키치", "name": "Mankichi", "genre": "장어", "city": "교토", "area": "가와라마치", "note": "숯불 장어, 장어 들어간 계란찜이 유명. 니시키 시장 옆", "rating": 4.7, "reviews": 1879, "lat": 35.004348, "lng": 135.76975, "hours": {"1": "11:30–14:30, 17:00–20:30", "2": null, "3": "11:30–14:30, 17:00–20:30", "4": "11:30–14:30, 17:00–20:30", "5": "11:30–14:30, 17:00–20:30", "6": "11:30–14:30, 17:00–20:30", "0": "11:30–14:30, 17:00–20:30"}}, {"id": "ChIJjcYuwNQJAWARSjPG7ENvoHA", "ko": "스이센 기온 야사카", "name": "Kyoto Charcoal Eel Suisen Gion Yasaka", "genre": "장어", "city": "교토", "area": "기온", "note": "숯불 장어. 저녁 6시 반에 닫아서 점심용", "rating": 4.8, "reviews": 2921, "lat": 35.003004, "lng": 135.78092, "hours": {"1": "11:00–18:30", "2": "11:00–18:30", "3": "11:00–18:30", "4": "11:00–18:30", "5": "11:00–18:30", "6": "11:00–18:30", "0": "11:00–18:30"}}, {"id": "ChIJTUZNc9IPAWAR3y-2lK0l_ts", "ko": "도라이몬 후시미 이나리", "name": "Fushimi Inari DORAIMON", "genre": "장어", "city": "교토", "area": "후시미 이나리", "note": "이나리 입구 앞 장어덮밥집. 10시 오픈", "rating": 4.9, "reviews": 3615, "lat": 34.967414, "lng": 135.77075, "hours": {"1": "10:00–20:00", "2": "10:00–20:00", "3": "10:00–20:00", "4": "10:00–20:00", "5": "10:00–20:00", "6": "10:00–20:00", "0": "10:00–20:00"}}, {"id": "ChIJLz6fJJPmAGARVFEDl2rsfE8", "ko": "우동 시노부안 우메다", "name": "Udon Shinobuan Umeda", "genre": "우동", "city": "오사카", "area": "우메다", "note": "쫄깃한 수타 우동, 밤 10시까지", "rating": 4.6, "reviews": 1435, "lat": 34.702417, "lng": 135.500311, "hours": {"1": "11:00–22:00", "2": "11:00–22:00", "3": "11:00–22:00", "4": "11:00–22:00", "5": "11:00–22:00", "6": "11:00–22:00", "0": "11:00–22:00"}}, {"id": "ChIJ02pBFGYJAWAROFvni0-O77k", "ko": "호노루 와규 우동 교토", "name": "halal Honolu’ｓ Wagyu Udon Kyoto 帆のるの和牛うどん京都店", "genre": "우동", "city": "교토", "area": "가와라마치", "note": "와규를 올린 우동. 할랄 인증", "rating": 4.8, "reviews": 1673, "lat": 35.003206, "lng": 135.770761, "hours": {"1": "11:00–21:30", "2": "11:00–21:30", "3": "11:00–21:30", "4": "11:00–21:30", "5": "11:00–21:30", "6": "11:00–21:30", "0": "11:00–21:30"}}, {"id": "ChIJky560EHnAGARnbpuJBtIsag", "ko": "스시도코로 구로몬 스에히로", "name": "すし処 黒門 寿恵廣 （Since 1954)", "genre": "스시", "city": "오사카", "area": "구로몬 시장", "note": "1954년부터 이어온 구로몬 시장 초밥집", "rating": 4.9, "reviews": 2770, "lat": 34.666235, "lng": 135.506838, "hours": {"1": "10:30–21:00", "2": "10:30–21:00", "3": null, "4": "10:30–21:00", "5": "10:30–21:00", "6": "10:30–21:00", "0": "10:30–21:00"}}, {"id": "ChIJjbavdonnAGARn4aN2Xc9qfY", "ko": "구로몬 스시 & 텐푸라", "name": "Kuromon Sushi & Tempura", "genre": "스시", "city": "오사카", "area": "구로몬 시장", "note": "초밥과 텐푸라를 같이. 오후 6시 마감", "rating": 4.9, "reviews": 1172, "lat": 34.665743, "lng": 135.506873, "hours": {"1": "9:00–18:00", "2": "9:00–18:00", "3": "9:00–18:00", "4": "9:00–18:00", "5": "9:00–18:00", "6": "9:00–18:00", "0": "9:00–18:00"}}, {"id": "ChIJJQdfHULnAGARqbJpqXMmuYw", "ko": "마구로야 구로긴", "name": "Maguroya Kurogin Kuromon", "genre": "스시", "city": "오사카", "area": "구로몬 시장", "note": "참치 전문. 참치 덮밥과 초밥", "rating": 4.6, "reviews": 1430, "lat": 34.664548, "lng": 135.506935, "hours": {"1": "9:00–17:00", "2": "9:00–17:00", "3": "9:00–17:00", "4": "9:00–17:00", "5": "9:00–17:00", "6": "9:00–17:00", "0": "9:00–17:00"}}, {"id": "ChIJ-cpnBwDnAGAR0AQiffk-Gsk", "ko": "뉴 스시 센터 링크스 우메다", "name": "New Sushi Center Links Umeda", "genre": "스시", "city": "오사카", "area": "우메다", "note": "우메다 역 근처, 캐주얼한 초밥집", "rating": 4.5, "reviews": 1099, "lat": 34.704295, "lng": 135.496717, "hours": {"1": "11:00–23:00", "2": "11:00–23:00", "3": "11:00–23:00", "4": "11:00–23:00", "5": "11:00–23:00", "6": "11:00–23:00", "0": "11:00–23:00"}}, {"id": "ChIJmbKKThPnAGARlK--VoS4nGY", "ko": "규카츠 모토무라 난바 별관", "name": "Gyukatsu Motomura Namba Sub-branch", "genre": "규카츠", "city": "오사카", "area": "난바", "note": "리뷰 2만 8천 개. 줄이 길면 근처 다른 지점으로", "rating": 4.9, "reviews": 27997, "lat": 34.666583, "lng": 135.501067, "hours": {"1": "11:00–22:00", "2": "11:00–22:00", "3": "11:00–22:00", "4": "11:00–22:00", "5": "11:00–22:00", "6": "11:00–22:00", "0": "11:00–22:00"}}, {"id": "ChIJAY6UHADnAGARuLvli52ztFs", "ko": "규카츠 모토무라 도톤보리점", "name": "Gyukatsu Motomura Dotonbori Branch", "genre": "규카츠", "city": "오사카", "area": "도톤보리", "note": "도톤보리 한가운데", "rating": 4.9, "reviews": 10719, "lat": 34.669289, "lng": 135.500661, "hours": {"1": "11:00–22:00", "2": "11:00–22:00", "3": "11:00–22:00", "4": "11:00–22:00", "5": "11:00–22:00", "6": "11:00–22:00", "0": "11:00–22:00"}}, {"id": "ChIJ5frBn5fnAGAR2U2yfDm7PXA", "ko": "가쓰규 난바워크점", "name": "GYUKATSU Kyoto Katsugyu Namba-Walk 1st Avenue", "genre": "규카츠", "city": "오사카", "area": "난바", "note": "지하상가 안이라 비 오는 날 좋아요", "rating": 4.9, "reviews": 19001, "lat": 34.667316, "lng": 135.498357, "hours": {"1": "10:30–22:00", "2": "10:30–22:00", "3": "10:30–22:00", "4": "10:30–22:00", "5": "10:30–22:00", "6": "10:30–22:00", "0": "10:30–22:00"}}, {"id": "ChIJVVUR-JHmAGARCgloaOAflWc", "ko": "가쓰규 우메다점", "name": "GYUKATSU Kyoto Katsugyu Umeda", "genre": "규카츠", "city": "오사카", "area": "우메다", "note": "우메다 쇼핑할 때", "rating": 4.8, "reviews": 10516, "lat": 34.704742, "lng": 135.497384, "hours": {"1": "11:00–22:00", "2": "11:00–22:00", "3": "11:00–22:00", "4": "11:00–22:00", "5": "11:00–22:00", "6": "11:00–22:00", "0": "11:00–22:00"}}, {"id": "ChIJWepYqWIJAWARNvWmXIq6Me8", "ko": "규카츠 모토무라 교토 산조가와라마치", "name": "Kyoto Gyukatsu Motomura Sanjo Kawaramachi Branch", "genre": "규카츠", "city": "교토", "area": "가와라마치", "note": "교토 시내 규카츠", "rating": 4.9, "reviews": 4623, "lat": 35.008841, "lng": 135.771136, "hours": {"1": "11:00–22:00", "2": "11:00–22:00", "3": "11:00–22:00", "4": "11:00–22:00", "5": "11:00–22:00", "6": "11:00–22:00", "0": "11:00–22:00"}}, {"id": "ChIJmcqvYYIJAWARC6qzFfK2ArA", "ko": "와규 규카츠 골든 기온", "name": "Wagyu Gyukatsu GOLDEN GION Kyoto", "genre": "규카츠", "city": "교토", "area": "기온", "note": "와규로 만든 규카츠", "rating": 4.8, "reviews": 1224, "lat": 35.004357, "lng": 135.772614, "hours": {"1": "11:30–22:00", "2": "11:30–22:00", "3": "11:30–22:00", "4": "11:30–22:00", "5": "11:30–22:00", "6": "11:30–22:00", "0": "11:30–22:00"}}, {"id": "ChIJy1pGdo3mAGARD3605AOmSPc", "ko": "돈카츠 다즈무라 루쿠아점", "name": "Tonkatsu Tazumura LUCUA SOUTH 14/F", "genre": "돈카츠", "city": "오사카", "area": "우메다", "note": "루쿠아 14층. 흑돼지 돈카츠", "rating": 4.6, "reviews": 2059, "lat": 34.701848, "lng": 135.496417, "hours": {"1": "11:00–21:00", "2": "11:00–21:00", "3": "11:00–21:00", "4": "11:00–21:00", "5": "11:00–21:00", "6": "11:00–21:00", "0": "11:00–21:00"}}, {"id": "ChIJJW6hru3nAGARwQoSCpVqSvg", "ko": "OKO 오코노미야키 바", "name": "OKO - Fun Okonomiyaki Bar", "genre": "오코노미야키·타코야키", "city": "오사카", "area": "도톤보리", "note": "점심 11:30~13:30, 저녁 18시부터", "rating": 4.8, "reviews": 2847, "lat": 34.668781, "lng": 135.498155, "hours": {"1": "11:30–13:30, 18:00–23:00", "2": "11:30–13:30, 18:00–23:00", "3": "11:30–13:30, 18:00–23:00", "4": "11:30–13:30, 18:00–23:00", "5": "11:30–13:30, 18:00–23:00", "6": "11:30–13:30, 18:00–23:00", "0": "11:30–13:30, 18:00–23:00"}}, {"id": "ChIJs_QtT6nnAGAR7gMjgDFl0ms", "ko": "본쿠라야 플러스 나카자쿠이다오레점", "name": "Bonkuraya + (plus) Nakaza Kuidaore Building Branch", "genre": "오코노미야키·타코야키", "city": "오사카", "area": "도톤보리", "note": "오코노미야키·야키소바, 밤 늦게까지", "rating": 4.7, "reviews": 1061, "lat": 34.66843, "lng": 135.502478, "hours": {"1": "11:00–22:30", "2": "11:00–23:30", "3": "11:00–23:30", "4": "11:00–23:30", "5": "11:00–23:30", "6": "11:00–23:30", "0": "11:00–22:30"}}, {"id": "ChIJsaOtAYXnAGARfB1tfJnM9yo", "ko": "타코야키 랩", "name": "自分で焼けるたこ焼き居酒屋 TAKOYAKI LAB", "genre": "오코노미야키·타코야키", "city": "오사카", "area": "아메리카무라", "note": "직접 구워 먹는 타코야키 이자카야", "rating": 4.8, "reviews": 1598, "lat": 34.670152, "lng": 135.499491, "hours": {"1": "12:00–0:00", "2": "12:00–0:00", "3": "12:00–0:00", "4": "12:00–0:00", "5": "12:00–0:00", "6": "12:00–0:00", "0": "12:00–0:00"}}, {"id": "ChIJeb2_BWDnAGARy0zq5dYoSfE", "ko": "신세카이 쿠시카츠 잇토쿠 본점", "name": "Shinsekai Kushikatsu Ittoku Main Store", "genre": "쿠시카츠", "city": "오사카", "area": "신세카이", "note": "신세카이 대표 쿠시카츠집, 자정까지", "rating": 4.5, "reviews": 11509, "lat": 34.65102, "lng": 135.505833, "hours": {"1": "11:00–0:00", "2": "11:00–0:00", "3": "11:00–0:00", "4": "11:00–0:00", "5": "11:00–0:00", "6": "11:00–0:00", "0": "11:00–0:00"}}, {"id": "ChIJsYm_2qTnAGARUw2JSPkAH_Y", "ko": "무겐 라멘 센니치마에", "name": "Mugen Ramen Sennichimae", "genre": "라멘", "city": "오사카", "area": "난바", "note": "소뼈 육수 라멘. 새벽 1시까지라 첫날 늦은 저녁에 딱", "rating": 4.7, "reviews": 3094, "lat": 34.667822, "lng": 135.503121, "hours": {"1": "10:00–1:00(익일)", "2": "10:00–1:00(익일)", "3": "10:00–1:00(익일)", "4": "10:00–1:00(익일)", "5": "10:00–1:00(익일)", "6": "10:00–1:00(익일)", "0": "10:00–1:00(익일)"}}, {"id": "ChIJa-qcnIznAGAR6J6cXmX8tmM", "ko": "넥스트 시카쿠", "name": "next shikaku", "genre": "라멘", "city": "오사카", "area": "난바", "note": "굴 육수 라멘", "rating": 4.6, "reviews": 2078, "lat": 34.664246, "lng": 135.503496, "hours": {"1": "10:30–22:30", "2": "10:30–22:30", "3": "10:30–22:30", "4": "10:30–22:30", "5": "10:30–22:30", "6": "10:00–22:30", "0": "10:00–22:30"}}, {"id": "ChIJHThWGQDnAGAR51eqlzhEqDI", "ko": "라멘 카모토네기 우메다", "name": "Ramen Kamo to Negi Osaka Umeda Branch", "genre": "라멘", "city": "오사카", "area": "우메다", "note": "오리와 파 라멘", "rating": 4.7, "reviews": 4283, "lat": 34.701871, "lng": 135.493368, "hours": {"1": "10:00–23:00", "2": "10:00–23:00", "3": "10:00–23:00", "4": "10:00–23:00", "5": "10:00–23:00", "6": "10:00–23:00", "0": "10:00–23:00"}}, {"id": "ChIJIRBJooAJAWARWCSHZcjk2bU", "ko": "주카소바 란탄", "name": "Chuka-Soba Rantan", "genre": "라멘", "city": "교토", "area": "가와라마치", "note": "진한 닭육수 라멘", "rating": 4.8, "reviews": 2396, "lat": 35.009619, "lng": 135.770741, "hours": {"1": "11:00–15:00, 17:00–22:00", "2": "11:00–15:00, 17:00–22:00", "3": "11:00–15:00, 17:00–22:00", "4": "11:00–15:00, 17:00–22:00", "5": "11:00–15:00, 17:00–22:00", "6": "11:00–15:00, 17:00–22:00", "0": "11:00–15:00, 17:00–22:00"}}, {"id": "ChIJtxa5KZEJAWART-yqj2p54eY", "ko": "텐노메시 기온 본점", "name": "Kyoto Tempura Ten no Meshi Gionhonten", "genre": "텐푸라", "city": "교토", "area": "기온", "note": "카운터 앞에서 바로 튀겨주는 텐푸라", "rating": 4.9, "reviews": 7060, "lat": 35.004228, "lng": 135.774519, "hours": {"1": "11:00–23:00", "2": "11:00–23:00", "3": "11:00–23:00", "4": "11:00–23:00", "5": "11:00–23:00", "6": "11:00–23:00", "0": "11:00–23:00"}}, {"id": "ChIJg_W_i-zmAGARqi9DoSMmF2U", "ko": "야키니쿠 리키마루 우메다", "name": "Yakiniku Rikimaru Umeda-ohatsutenjin", "genre": "야키니쿠·와규", "city": "오사카", "area": "우메다", "note": "와규 야키니쿠. 주말 저녁은 예약 추천", "rating": 4.8, "reviews": 5237, "lat": 34.699683, "lng": 135.500852, "hours": {"1": "16:00–0:00", "2": "11:30–0:00", "3": "11:30–0:00", "4": "11:30–0:00", "5": "11:30–0:00", "6": "11:30–0:00", "0": "11:30–0:00"}}, {"id": "ChIJOy-uDNipAWARqqFWBWhk_8o", "ko": "기주로", "name": "Kijurou", "genre": "야키니쿠·와규", "city": "교토", "area": "아라시야마", "note": "와규 정식. 아라시야마 점심", "rating": 4.5, "reviews": 1887, "lat": 35.016838, "lng": 135.677441, "hours": {"1": "11:00–19:30", "2": "11:00–19:30", "3": "11:00–19:30", "4": "11:00–19:30", "5": "11:00–19:30", "6": "11:00–19:30", "0": "11:00–19:30"}}, {"id": "ChIJYcef_jwPAWAR9DQNKoTVNM0", "ko": "니쿠노 오다키치 후시미이나리", "name": "Niku No Odakichi Fushimiinari", "genre": "야키니쿠·와규", "city": "교토", "area": "후시미 이나리", "note": "소고기 덮밥 + 유부초밥", "rating": 4.6, "reviews": 1349, "lat": 34.967894, "lng": 135.771991, "hours": {"1": "10:00–20:30", "2": "10:00–20:30", "3": "10:00–20:30", "4": "10:00–20:30", "5": "10:00–20:30", "6": "10:00–20:30", "0": "10:00–20:30"}}, {"id": "ChIJl0DcvAcJAWARM1y3y1IqwEE", "ko": "규몬", "name": "GYUMON", "genre": "야키니쿠·와규", "city": "교토", "area": "가와라마치", "note": "와규 버거와 라멘", "rating": 4.8, "reviews": 11510, "lat": 35.004193, "lng": 135.764977, "hours": {"1": "12:00–23:00", "2": "12:00–23:00", "3": "12:00–23:00", "4": "12:00–23:00", "5": "12:00–23:00", "6": "12:00–23:00", "0": "12:00–23:00"}}, {"id": "ChIJMb5lm7nnAGARgQHJeiO6ZJw", "ko": "우메다 스탠드", "name": "Umeda Stand", "genre": "이자카야", "city": "오사카", "area": "우메다", "note": "저렴한 이자카야, 새벽 1시까지", "rating": 4.7, "reviews": 6055, "lat": 34.70252, "lng": 135.501018, "hours": {"1": "12:00–15:00, 16:00–0:00", "2": "12:00–15:00, 16:00–0:00", "3": "12:00–15:00, 16:00–0:00", "4": "12:00–15:00, 16:00–0:00", "5": "12:00–15:00, 16:00–1:00(익일)", "6": "12:00–15:00, 16:00–1:00(익일)", "0": "12:00–15:00, 16:00–0:00"}}, {"id": "ChIJ1T9unxrnAGARhtQGwQaaF-I", "ko": "릴로 커피 로스터스", "name": "LiLo Coffee Roasters", "genre": "카페·디저트", "city": "오사카", "area": "신사이바시", "note": "오사카 대표 스페셜티 커피", "rating": 4.8, "reviews": 2566, "lat": 34.674072, "lng": 135.498034, "hours": {"1": "11:00–23:00", "2": "11:00–23:00", "3": "11:00–23:00", "4": "11:00–23:00", "5": "11:00–23:00", "6": "11:00–23:00", "0": "11:00–23:00"}}, {"id": "ChIJJ-oVXvHnAGARiWcwafO8H-8", "ko": "릴로 커피 킷사", "name": "LiLo Coffee KISSA", "genre": "카페·디저트", "city": "오사카", "area": "신사이바시", "note": "릴로의 다방 스타일 매장", "rating": 4.6, "reviews": 1042, "lat": 34.671042, "lng": 135.501027, "hours": {"1": "13:00–21:30", "2": "13:00–21:30", "3": "13:00–21:30", "4": "13:00–21:30", "5": "13:00–21:30", "6": "11:00–21:30", "0": "11:00–21:30"}}, {"id": "ChIJiY1QNCHnAGARNSxyxcHSLkY", "ko": "언리얼", "name": "UNREAL", "genre": "카페·디저트", "city": "오사카", "area": "신사이바시", "note": "강변 브런치 카페", "rating": 4.8, "reviews": 1598, "lat": 34.669257, "lng": 135.498411, "hours": {"1": "8:00–19:00", "2": "8:00–19:00", "3": "8:00–19:00", "4": "8:00–19:00", "5": "8:00–17:00", "6": "8:00–19:00", "0": "8:00–19:00"}}, {"id": "ChIJJR07whHnAGARffImFYwdu1Q", "ko": "콜로니 바이 에키", "name": "COLONY by EQI Shinsaibashi Amemura", "genre": "카페·디저트", "city": "오사카", "area": "아메리카무라", "note": "폭신한 팬케이크", "rating": 4.8, "reviews": 5406, "lat": 34.67042, "lng": 135.497901, "hours": {"1": "11:00–23:00", "2": "11:00–23:00", "3": "11:00–23:00", "4": "11:00–23:00", "5": "11:00–23:00", "6": "11:00–23:00", "0": "11:00–23:00"}}, {"id": "ChIJSXye80IJAWARYVEpVDaLfeo", "ko": "2050 커피 신쿄고쿠", "name": "2050 coffee 新京極店", "genre": "카페·디저트", "city": "교토", "area": "가와라마치", "note": "신쿄고쿠 상점가 안 스페셜티 커피", "rating": 4.8, "reviews": 1410, "lat": 35.008308, "lng": 135.76734, "hours": {"1": "8:00–19:00", "2": "8:00–19:00", "3": "8:00–19:00", "4": "8:00–19:00", "5": "8:00–19:00", "6": "8:00–19:00", "0": "8:00–19:00"}}, {"id": "ChIJnTkyP18JAWAR61OhxrmAsfA", "ko": "쇠트 커피 시치조", "name": "Söt Coffee Kyoto Shichijo", "genre": "카페·디저트", "city": "교토", "area": "시치조", "note": "교토역과 기요미즈데라 사이", "rating": 4.8, "reviews": 1051, "lat": 34.991696, "lng": 135.769519, "hours": {"1": "8:00–18:00", "2": "8:00–18:00", "3": "8:00–18:00", "4": "8:00–18:00", "5": "8:00–18:00", "6": "8:00–18:00", "0": "8:00–18:00"}}, {"id": "ChIJrdB32v-pAWARZYbkLgdNH_s", "ko": "eXcafe 아라시야마 본점", "name": "eXcafe Kyoto Arashiyama Main Store", "genre": "카페·디저트", "city": "교토", "area": "아라시야마", "note": "화로에 당고 구워 먹는 카페", "rating": 4.6, "reviews": 5116, "lat": 35.014639, "lng": 135.678079, "hours": {"1": "9:00–18:00", "2": "9:00–18:00", "3": "9:00–18:00", "4": "9:00–18:00", "5": "9:00–18:00", "6": "9:00–18:00", "0": "9:00–18:00"}}, {"id": "ChIJy0BScC2pAWARGg9B9w6aQ7Q", "ko": "구모노차 카페", "name": "Kumonocha Cafe", "genre": "카페·디저트", "city": "교토", "area": "아라시야마", "note": "말차 디저트", "rating": 4.6, "reviews": 1817, "lat": 35.014347, "lng": 135.677746, "hours": {"1": "10:00–18:00", "2": "10:00–18:00", "3": "10:00–18:00", "4": "10:00–18:00", "5": "10:00–18:00", "6": "10:00–18:30", "0": "10:00–18:30"}}, {"id": "ChIJK2A0qGznAGARxPHcddHFYYA", "ko": "리쿠로 오지상 난바 본점", "name": "Rikuro’s Namba Japanese Cheese Cake", "genre": "선물·간식", "city": "오사카", "area": "난바", "note": "건포도 치즈케이크. 기준(4.5)보다 평점은 낮지만 꼭 가기로 한 곳", "rating": 4.2, "reviews": 5701, "lat": 34.666127, "lng": 135.501566, "hours": {"1": "9:00–20:00", "2": "9:00–20:00", "3": "9:00–20:00", "4": "9:00–20:00", "5": "9:00–20:00", "6": "9:00–20:00", "0": "9:00–20:00"}}]</script>
+<script>
+(function(){
+const PRISTINE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R = JSON.parse(document.getElementById('restaurants').textContent);
+const RMAP = Object.fromEntries(R.map(r => [r.id, r]));
+const ORIGINAL = JSON.parse(document.getElementById('trip-state').textContent);
+let saved = JSON.parse(JSON.stringify(ORIGINAL));
+let state = JSON.parse(JSON.stringify(ORIGINAL));
+let dayIdx = 0, dirty = false, artifactApi = null, localOnly = false;
+const LS = 'osaka-kyoto-trip-draft-v2';
+const CAT = {sight:'관광', food:'식사', cafe:'카페', shop:'쇼핑', stay:'숙소', move:'이동'};
+const MODE = {walk:'도보', train:'전철', bus:'버스', taxi:'택시', flight:'비행기'};
+const GMODE = {walk:'walking', train:'transit', bus:'transit', taxi:'driving', flight:''};
+const DOW = ['일','월','화','수','목','금','토'];
+const TRIP_DAYS = [{d:4,l:'12/17 목'},{d:5,l:'12/18 금'},{d:6,l:'12/19 토'},{d:0,l:'12/20 일'},{d:1,l:'12/21 월'}];
+const ICON = {
+  map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+  photo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-9 8"/></svg>',
+  route:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></svg>'
+};
+
+// ---- helpers for a stop ----
+function info(s){ // merges restaurant data
+  const r = s.rid ? RMAP[s.rid] : null;
+  return {lat: s.lat ?? r?.lat, lng: s.lng ?? r?.lng, gname: r ? r.name : (s.q || s.name), r};
+}
+function placeUrl(s){
+  const i = info(s);
+  if (i.r) return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(i.r.name)}&query_place_id=${i.r.id}`;
+  if (s.q) return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.q)}`;
+  if (i.lat != null) return `https://www.google.com/maps/search/?api=1&query=${i.lat},${i.lng}`;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name)}`;
+}
+function photoUrl(s){ const i = info(s); return `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(i.gname)}`; }
+function locStr(s){ const i = info(s); return i.lat != null ? `${i.lat},${i.lng}` : encodeURIComponent(i.gname); }
+function dirUrl(a, b, mode){
+  let u = `https://www.google.com/maps/dir/?api=1&origin=${locStr(a)}&destination=${locStr(b)}`;
+  if (b.rid) u += `&destination_place_id=${b.rid}`;
+  const gm = GMODE[mode] ?? 'transit'; if (gm) u += `&travelmode=${gm}`;
+  return u;
+}
+function cityOf(lat){ if (lat == null) return null; if (lat > 36) return 'kr'; if (lat < 34.55) return 'kix'; if (lat > 34.85) return 'kyoto'; return 'osaka'; }
+function hoursFor(r, dow){ if (!r || !r.hours) return undefined; return r.hours[dow]; }
+
+// ---- render: day chips ----
+function renderDays(){
+  const box = $('#days'); box.innerHTML = '';
+  state.days.forEach((d, i) => {
+    const b = document.createElement('button');
+    b.className = 'daychip'; b.setAttribute('role','tab'); b.setAttribute('aria-selected', i === dayIdx);
+    b.innerHTML = `<b>${esc(d.label)}</b><span>${esc(d.area)}</span>`;
+    b.onclick = () => { dayIdx = i; renderPlan(); b.scrollIntoView({inline:'nearest', block:'nearest'}); };
+    box.appendChild(b);
+  });
+}
+
+function renderSummary(d){
+  const foods = d.stops.filter(s => s.cat === 'food').map(s => s.name);
+  const sights = d.stops.filter(s => s.cat === 'sight').length;
+  const moves = d.stops.filter(s => s.move && s.move.mode !== 'walk').length;
+  const walk = d.stops.reduce((a, s) => a + (s.move && s.move.mode === 'walk' ? (+s.move.min || 0) : 0), 0);
+  $('#summary').innerHTML = `
+    <h2>${esc(d.title)}</h2>
+    <div class="facts">
+      <span class="fact">숙소 <b>${esc(d.stay)}</b></span>
+      <span class="fact">관광 <b>${sights}곳</b></span>
+      <span class="fact">교통 이동 <b>${moves}번</b></span>
+      <span class="fact">걷기 <b>약 ${walk}분</b></span>
+    </div>
+    ${foods.length ? `<div class="facts">${foods.map(f => `<span class="fact">🍽 <b>${esc(f)}</b></span>`).join('')}</div>` : ''}`;
+}
+
+// ---- map ----
+const OVERLAY = {
+  kyoto:{rivers:[{n:'가모가와',p:[[35.032,135.7722],[35.02,135.7716],[35.011,135.7718],[35.0038,135.7717],[34.996,135.7703],[34.99,135.769],[34.975,135.766],[34.96,135.764]]},
+                 {n:'가쓰라가와',p:[[35.019,135.664],[35.0145,135.6705],[35.0125,135.6778],[35.009,135.684],[35.0,135.692]]}],
+         labels:[['기온',35.0047,135.7765],['가와라마치',35.0062,135.7685],['히가시야마',34.9975,135.7835],['아라시야마',35.0185,135.677],['후시미',34.966,135.776]]},
+  osaka:{rivers:[{n:'도톤보리강',p:[[34.6712,135.4905],[34.6693,135.4975],[34.6688,135.5035],[34.668,135.5085]]},
+                 {n:'오카와',p:[[34.704,135.497],[34.6955,135.5085],[34.693,135.519],[34.694,135.531]]}],
+         labels:[['난바',34.6635,135.4985],['신사이바시',34.6745,135.4985],['우메다',34.7065,135.4995],['신세카이',34.651,135.5035],['오사카성',34.6905,135.5262]]}
+};
+function renderMap(d){
+  const W = 360, H = 250, PAD = 26;
+  const pts = d.stops.map((s, i) => { const f = info(s); return {i, s, lat:f.lat, lng:f.lng, city:cityOf(f.lat)}; }).filter(p => p.lat != null);
+  const counts = {}; pts.forEach(p => counts[p.city] = (counts[p.city] || 0) + 1);
+  const main = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+  const shown = pts.filter(p => p.city === main);
+  const off = pts.filter(p => p.city !== main);
+  const box = $('#mapcard');
+  if (!shown.length){ box.innerHTML = '<p class="offmap" style="padding:14px">위치가 있는 장소가 없어요.</p>'; return; }
+  let minLat = Math.min(...shown.map(p => p.lat)), maxLat = Math.max(...shown.map(p => p.lat));
+  let minLng = Math.min(...shown.map(p => p.lng)), maxLng = Math.max(...shown.map(p => p.lng));
+  const kx = Math.cos((minLat + maxLat) / 2 * Math.PI / 180);
+  let spanX = Math.max((maxLng - minLng) * kx, 0.006), spanY = Math.max(maxLat - minLat, 0.006);
+  const sc = Math.min((W - 2 * PAD) / spanX, (H - 2 * PAD) / spanY);
+  const cx = (minLng + maxLng) / 2, cy = (minLat + maxLat) / 2;
+  const X = lng => W / 2 + (lng - cx) * kx * sc, Y = lat => H / 2 - (lat - cy) * sc;
+  let g = '';
+  for (let x = 0; x <= W; x += 30) g += `<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="var(--line)" stroke-width=".5" opacity=".6"/>`;
+  for (let y = 0; y <= H; y += 30) g += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="var(--line)" stroke-width=".5" opacity=".6"/>`;
+  const ov = OVERLAY[main];
+  if (ov){
+    ov.rivers.forEach(rv => {
+      const pp = rv.p.map(([la, ln]) => `${X(ln).toFixed(1)},${Y(la).toFixed(1)}`).join(' ');
+      g += `<polyline points="${pp}" fill="none" stroke="var(--water)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>`;
+      const mid = rv.p.map(([la, ln]) => [X(ln), Y(la)]).find(([x, y]) => x > 20 && x < W - 60 && y > 14 && y < H - 8);
+      if (mid) g += `<text x="${(mid[0] + 7).toFixed(1)}" y="${(mid[1] - 4).toFixed(1)}" font-size="9" fill="var(--water)" font-weight="700" style="filter:brightness(.7)">${rv.n}</text>`;
+    });
+    ov.labels.forEach(([n, la, ln]) => { const x = X(ln), y = Y(la);
+      if (x > 14 && x < W - 30 && y > 12 && y < H - 6) g += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="11" fill="var(--muted)" font-weight="700" text-anchor="middle" opacity=".7">${n}</text>`; });
+  }
+  for (let k = 1; k < shown.length; k++){
+    const a = shown[k - 1], b = shown[k]; const m = b.s.move?.mode || 'walk';
+    g += `<line x1="${X(a.lng).toFixed(1)}" y1="${Y(a.lat).toFixed(1)}" x2="${X(b.lng).toFixed(1)}" y2="${Y(b.lat).toFixed(1)}" stroke="var(--indigo)" stroke-width="2.2" ${m === 'walk' ? '' : 'stroke-dasharray="6 5"'} opacity=".8"/>`;
+  }
+  const colors = {sight:'var(--indigo)', food:'var(--vermilion)', cafe:'var(--matcha)', shop:'var(--amber)', stay:'var(--plum)', move:'var(--slate)'};
+  const placed = [];
+  shown.forEach(p => {
+    let x = X(p.lng), y = Y(p.lat);
+    placed.forEach(q => { if (Math.hypot(q[0] - x, q[1] - y) < 14){ x += 10; y -= 8; } });
+    placed.push([x, y]);
+    g += `<g class="mpin" data-i="${p.i}" style="cursor:pointer" tabindex="0" role="button" aria-label="${p.i + 1}번 ${esc(p.s.name)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="${colors[p.s.cat] || colors.move}" stroke="var(--surface)" stroke-width="2"/><text x="${x.toFixed(1)}" y="${(y + 3.8).toFixed(1)}" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">${p.i + 1}</text></g>`;
+  });
+  const routePts = pts.filter(p => p.city !== 'kr').slice(0, 10).map(p => `${p.lat},${p.lng}`).join('/');
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(d.label)} 동선 지도">${g}</svg>
+    ${off.length ? `<p class="offmap">지도 밖: ${off.map(p => `${p.i + 1}. ${esc(p.s.name)}`).join(' · ')}</p>` : ''}
+    <div class="mapfoot"><small>점선은 전철·버스, 실선은 도보예요. 강·지명 위치는 대략이에요.</small>
+    <a class="btn primary" href="https://www.google.com/maps/dir/${routePts}" target="_blank" rel="noopener">${ICON.route}구글지도로 하루 동선</a></div>`;
+  box.querySelectorAll('.mpin').forEach(el => {
+    const go = () => { const t = document.getElementById('stop-' + el.dataset.i); if (t){ t.scrollIntoView({behavior:'smooth', block:'center'}); t.classList.add('flash'); setTimeout(() => t.classList.remove('flash'), 1400); } };
+    el.addEventListener('click', go); el.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  });
+}
+
+// ---- timeline ----
+function renderTimeline(d){
+  const ol = $('#timeline'); ol.innerHTML = '';
+  const dow = new Date(d.date + 'T12:00:00').getDay();
+  d.stops.forEach((s, i) => {
+    if (i > 0){
+      const prev = d.stops[i - 1]; const m = s.move || {mode:'walk', min:'', text:''};
+      const leg = document.createElement('li');
+      leg.className = 'leg ' + (m.mode || '');
+      leg.innerHTML = `<span class="mode">${esc(MODE[m.mode] || '이동')}${m.min ? ` ${esc(m.min)}분` : ''}</span><span>${esc(m.text || '')}</span>` +
+        (m.mode !== 'flight' ? `<a class="btn" href="${dirUrl(prev, s, m.mode)}" target="_blank" rel="noopener">${ICON.route}길찾기</a>` : '');
+      ol.appendChild(leg);
+    }
+    const f = info(s); const r = f.r;
+    let hrs = '';
+    if (r){ const h = hoursFor(r, dow);
+      hrs = h === null ? `<span class="closed">${DOW[dow]}요일 휴무</span>` : (h ? `<span class="ok">${DOW[dow]} 영업</span> ${esc(h)}` : '');
+      hrs = `<div class="meta">${hrs}<span>★ ${r.rating.toFixed(1)} · 리뷰 ${r.reviews.toLocaleString()}</span></div>`; }
+    const li = document.createElement('li');
+    li.className = 'stop c-' + (s.cat || 'move'); li.id = 'stop-' + i;
+    li.innerHTML = `<div class="pin">${i + 1}</div><div class="body">
+      <div class="row1"><span class="time">${esc(s.time)}</span><span class="tag">${esc(CAT[s.cat] || '기타')}</span></div>
+      <h3>${esc(s.name)}</h3>${s.desc ? `<p>${esc(s.desc)}</p>` : ''}${hrs}
+      <div class="links"><a class="btn" href="${placeUrl(s)}" target="_blank" rel="noopener">${ICON.map}지도</a><a class="btn" href="${photoUrl(s)}" target="_blank" rel="noopener">${ICON.photo}사진</a></div>
+      <div class="editrow"><button class="btn" data-act="up">위로</button><button class="btn" data-act="down">아래로</button><button class="btn" data-act="edit">수정</button><button class="btn warn" data-act="del">삭제</button></div>
+    </div>`;
+    li.querySelectorAll('[data-act]').forEach(b => b.onclick = () => stopAction(b.dataset.act, i));
+    ol.appendChild(li);
+  });
+}
+
+function renderPlan(){
+  const d = state.days[dayIdx];
+  renderDays(); renderSummary(d); renderMap(d); renderTimeline(d);
+}
+
+// ---- editing ----
+function markDirty(){ dirty = true; $('#savebar').classList.add('show'); $('#saveMsg').textContent = '바뀐 내용이 있어요'; try{ localStorage.setItem(LS, JSON.stringify({s:state,p:true})); }catch(e){} }
+function stopAction(act, i){
+  const st = state.days[dayIdx].stops;
+  if (act === 'up' && i > 0){ [st[i - 1], st[i]] = [st[i], st[i - 1]]; markDirty(); renderPlan(); }
+  if (act === 'down' && i < st.length - 1){ [st[i + 1], st[i]] = [st[i], st[i + 1]]; markDirty(); renderPlan(); }
+  if (act === 'edit') openStopForm(i);
+  if (act === 'del') confirmSheet(`'${st[i].name}'을(를) 이 날 일정에서 뺄까요?`, '빼기', () => { st.splice(i, 1); markDirty(); renderPlan(); });
+}
+function openModal(html){ $('#sheet').innerHTML = html; $('#modal').classList.add('show'); $('#modal').setAttribute('aria-hidden','false'); const f = $('#sheet').querySelector('input,select,button'); if (f) f.focus(); }
+function closeModal(){ $('#modal').classList.remove('show'); $('#modal').setAttribute('aria-hidden','true'); }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+function confirmSheet(msg, okLabel, ok){
+  openModal(`<h3>${esc(msg)}</h3><div class="sheetbtns"><button class="btn" id="cNo">취소</button><button class="btn primary" id="cYes">${esc(okLabel)}</button></div>`);
+  $('#cNo').onclick = closeModal; $('#cYes').onclick = () => { closeModal(); ok(); };
+}
+function stopFormHtml(s, title){
+  const catOpts = Object.entries(CAT).map(([k, v]) => `<option value="${k}" ${s.cat === k ? 'selected' : ''}>${v}</option>`).join('');
+  const m = s.move || {mode:'walk', min:'', text:''};
+  const modeOpts = Object.entries(MODE).map(([k, v]) => `<option value="${k}" ${m.mode === k ? 'selected' : ''}>${v}</option>`).join('');
+  return `<h3>${esc(title)}</h3>
+   <div class="grid2"><label class="field" for="fTime">시간<input id="fTime" type="time" value="${esc(s.time)}"></label>
+   <label class="field" for="fCat">분류<select id="fCat">${catOpts}</select></label></div>
+   <label class="field" for="fName">장소 이름<input id="fName" value="${esc(s.name)}"></label>
+   <label class="field" for="fDesc">메모<input id="fDesc" value="${esc(s.desc || '')}"></label>
+   ${s.rid ? '' : `<label class="field" for="fQ">구글지도 검색어 (영어나 일본어 이름이 정확해요)<input id="fQ" value="${esc(s.q || '')}" placeholder="예: Kinkaku-ji"></label>`}
+   <div class="grid2"><label class="field" for="fMode">여기까지 이동<select id="fMode">${modeOpts}</select></label>
+   <label class="field" for="fMin">걸리는 시간(분)<input id="fMin" type="number" inputmode="numeric" min="0" value="${esc(m.min)}"></label></div>
+   <label class="field" for="fMoveText">이동 메모<input id="fMoveText" value="${esc(m.text || '')}" placeholder="예: 한큐선 특급"></label>
+   <p class="note">새 장소는 지도 핀 없이 들어가요. 지도·사진·길찾기 버튼은 검색어로 구글에 연결돼요.</p>
+   <div class="sheetbtns"><button class="btn" id="fCancel">취소</button><button class="btn primary" id="fOk">저장</button></div>`;
+}
+function readForm(s){
+  s.time = $('#fTime').value; s.cat = $('#fCat').value; s.name = $('#fName').value.trim() || s.name || '새 장소';
+  s.desc = $('#fDesc').value.trim(); if ($('#fQ')) { const q = $('#fQ').value.trim(); if (q) s.q = q; else delete s.q; }
+  s.move = {mode: $('#fMode').value, min: $('#fMin').value, text: $('#fMoveText').value.trim()};
+  return s;
+}
+function sortDay(st){ st.sort((a, b) => (a.time || '99').localeCompare(b.time || '99')); }
+function openStopForm(i){
+  const st = state.days[dayIdx].stops; const s = st[i];
+  openModal(stopFormHtml(s, '장소 수정'));
+  $('#fCancel').onclick = closeModal;
+  $('#fOk').onclick = () => { const oldTime = s.time; readForm(s); if (s.time !== oldTime) sortDay(st); closeModal(); markDirty(); renderPlan(); };
+}
+$('#addStop').onclick = () => {
+  const s = {time:'12:00', cat:'sight', name:'', desc:'', move:{mode:'walk', min:'10', text:''}};
+  openModal(stopFormHtml(s, `${state.days[dayIdx].label}에 장소 추가`));
+  $('#fCancel').onclick = closeModal;
+  $('#fOk').onclick = () => { readForm(s); const st = state.days[dayIdx].stops; st.push(s); sortDay(st); closeModal(); markDirty(); renderPlan(); };
+};
+function addRestaurant(r){
+  const opts = state.days.map((d, i) => `<option value="${i}" ${i === dayIdx ? 'selected' : ''}>${esc(d.label)} · ${esc(d.title)}</option>`).join('');
+  openModal(`<h3>${esc(r.ko)} 일정에 추가</h3>
+    <label class="field" for="aDay">날짜<select id="aDay">${opts}</select></label>
+    <div class="grid2"><label class="field" for="aTime">시간<input id="aTime" type="time" value="12:00"></label>
+    <label class="field" for="aCat">분류<select id="aCat"><option value="food">식사</option><option value="cafe" ${r.genre === '카페·디저트' ? 'selected' : ''}>카페</option><option value="shop" ${r.genre === '선물·간식' ? 'selected' : ''}>쇼핑</option></select></label></div>
+    <p class="note" id="aHours"></p>
+    <div class="sheetbtns"><button class="btn" id="aCancel">취소</button><button class="btn primary" id="aOk">추가</button></div>`);
+  const upd = () => { const d = state.days[+$('#aDay').value]; const dow = new Date(d.date + 'T12:00:00').getDay(); const h = hoursFor(r, dow);
+    $('#aHours').innerHTML = h === null ? `<span class="closed">${DOW[dow]}요일은 휴무예요.</span>` : `${DOW[dow]}요일 영업시간: ${esc(h || '정보 없음')}`; };
+  $('#aDay').onchange = upd; upd();
+  $('#aCancel').onclick = closeModal;
+  $('#aOk').onclick = () => {
+    const di = +$('#aDay').value; const st = state.days[di].stops;
+    st.push({time: $('#aTime').value, cat: $('#aCat').value, name: r.ko, desc: r.note, rid: r.id, move:{mode:'walk', min:'', text:''}});
+    sortDay(st); closeModal(); markDirty(); dayIdx = di; showToast(`${state.days[di].label}에 추가했어요`); renderPlan();
+  };
+}
+
+// ---- save ----
+function buildDoc(src){
+  const json = JSON.stringify(state).replace(/</g, '\\u003c');
+  const re = /(<script id="trip-state" type="application\/json">)([\s\S]*?)(<\/script>)/;
+  if (!re.test(src)) return null;
+  return src.replace(re, (_, a, b, c) => a + json + c);
+}
+async function save(){
+  $('#saveBtn').disabled = true; $('#saveMsg').textContent = '저장하는 중…';
+  if (artifactApi){
+    let src = null;
+    try{ const res = await fetch('index.html', {cache:'no-store'}); if (res.ok){ const t = await res.text(); if (t.includes('id="trip-state"')) src = t; } }catch(e){}
+    const doc = buildDoc(src || PRISTINE);
+    try{
+      await artifactApi.publish(doc);
+      try{ localStorage.removeItem(LS); }catch(e){}
+      dirty = false; saved = JSON.parse(JSON.stringify(state)); $('#savebar').classList.remove('show'); showToast('저장했어요. 다른 기기에서도 보여요');
+    }catch(e){
+      const code = (e && (e.code || e.message)) || '';
+      if (/not_writer|not_granted/.test(code)){ localOnly = true; saveLocal('보기 전용이라 이 기기에만 저장했어요'); }
+      else if (/conflict/.test(code)){ showToast('다른 곳에서 먼저 저장해서 새로 불러와요'); }
+      else { saveLocal('서버 저장에 실패해서 이 기기에만 저장했어요'); }
+    }
+  } else saveLocal('이 기기에만 저장했어요');
+  $('#saveBtn').disabled = false;
+}
+function saveLocal(msg){ try{ localStorage.setItem(LS, JSON.stringify({s:state,p:false})); }catch(e){} dirty = false; $('#savebar').classList.remove('show'); showToast(msg); }
+$('#saveBtn').onclick = save;
+$('#discardBtn').onclick = () => { state = JSON.parse(JSON.stringify(saved)); try{ localStorage.removeItem(LS); }catch(e){} dirty = false; $('#savebar').classList.remove('show'); if (dayIdx >= state.days.length) dayIdx = 0; renderPlan(); showToast('저장된 일정으로 되돌렸어요'); };
+function showToast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove('show'), 2400); }
+
+// ---- food tab ----
+let fCity = 'all', fGenre = '전체';
+const GENRES = ['전체', ...Array.from(new Set(R.map(r => r.genre)))];
+function renderGenres(){
+  const box = $('#genreChips'); box.innerHTML = '';
+  GENRES.forEach(g => { const n = g === '전체' ? R.filter(r => fCity === 'all' || r.city === fCity).length : R.filter(r => r.genre === g && (fCity === 'all' || r.city === fCity)).length;
+    if (!n) return; const b = document.createElement('button'); b.className = 'chip'; b.setAttribute('aria-pressed', g === fGenre); b.textContent = `${g} ${n}`;
+    b.onclick = () => { fGenre = g; renderFood(); }; box.appendChild(b); });
+}
+function renderFood(){
+  if (fGenre !== '전체' && !R.some(r => r.genre === fGenre && (fCity === 'all' || r.city === fCity))) fGenre = '전체';
+  renderGenres();
+  const list = R.filter(r => (fCity === 'all' || r.city === fCity) && (fGenre === '전체' || r.genre === fGenre))
+    .sort((a, b) => b.rating - a.rating || b.reviews - a.reviews);
+  const box = $('#rlist'); box.innerHTML = '';
+  list.forEach(r => {
+    const dh = TRIP_DAYS.map(t => { const h = r.hours?.[t.d]; return `<span class="dh ${h === null ? 'x' : ''}" title="${esc(h ?? '')}">${t.l.split(' ')[1]} ${h === null ? '휴무' : esc((h || '').split(',')[0])}</span>`; }).join('');
+    const el = document.createElement('div'); el.className = 'card rcard';
+    el.innerHTML = `<div class="rhead"><h3>${esc(r.ko)}<span class="en">${esc(r.name)}</span></h3>
+      <div class="score"><b>★ ${r.rating.toFixed(1)}</b><small>리뷰 ${r.reviews.toLocaleString()}</small></div></div>
+      <div class="meta"><span class="tag" style="background:var(--surface2)">${esc(r.genre)}</span><span>${esc(r.city)} · ${esc(r.area)}</span></div>
+      <p class="note">${esc(r.note)}</p>
+      <div class="trip-hours">${dh}</div>
+      <div class="links"><a class="btn" href="${placeUrl({rid:r.id, name:r.ko})}" target="_blank" rel="noopener">${ICON.map}지도</a>
+      <a class="btn" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(r.name)}" target="_blank" rel="noopener">${ICON.photo}사진</a>
+      <a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(r.name)}&destination_place_id=${r.id}&travelmode=transit" target="_blank" rel="noopener">${ICON.route}여기까지 길찾기</a>
+      <button class="btn primary" data-add>+ 일정에 추가</button></div>`;
+    el.querySelector('[data-add]').onclick = () => addRestaurant(r);
+    box.appendChild(el);
+  });
+}
+$('#citySeg').querySelectorAll('button').forEach(b => b.onclick = () => { fCity = b.dataset.city; $('#citySeg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderFood(); });
+
+
+// ---- tools tab ----
+(function(){
+const TK='osaka-tools-v1';
+let T={}; try{ T=JSON.parse(localStorage.getItem(TK)||'{}')||{}; }catch(e){ T={}; }
+const put=()=>{ try{ localStorage.setItem(TK, JSON.stringify(T)); }catch(e){} };
+const P=[
+ ['카드 되나요?','카-도와 츠카에마스카?','Can I pay by card?','カードは使えますか？'],
+ ['현금만 되나요?','겐킨노미 데스카?','Cash only?','現金のみですか？'],
+ ['2명이에요','후타리 데스','Two people, please','二人です'],
+ ['예약했어요 (이름: ___)','요야쿠 시테마스. ___ 데스','I have a reservation under ___','予約しています。___です'],
+ ['금연석 있나요?','킨엔세키와 아리마스카?','Do you have non-smoking seats?','禁煙席はありますか？'],
+ ['추천 메뉴가 뭐예요?','오스스메와 난데스카?','What do you recommend?','おすすめは何ですか？'],
+ ['이거 주세요','코레 쿠다사이','This one, please','これください'],
+ ['와사비 빼주세요','와사비 누키데 오네가이시마스','No wasabi, please','わさび抜きでお願いします'],
+ ['계산해 주세요','오카이케- 오네가이시마스','Check, please','お会計お願いします'],
+ ['얼마예요?','이쿠라 데스카?','How much is it?','いくらですか？'],
+ ['면세 되나요?','멘제- 데키마스카?','Can I get tax-free?','免税できますか？'],
+ ['봉투는 괜찮아요','후쿠로와 다이죠-부 데스','No bag, thanks','袋は大丈夫です'],
+ ['화장실 어디예요?','토이레와 도코 데스카?','Where is the restroom?','トイレはどこですか？'],
+ ['사진 찍어 주실 수 있나요?','샤신오 톳테 모라에마스카?','Could you take our photo?','写真を撮ってもらえますか？'],
+ ['맛있어요!','오이시- 데스!','It\'s delicious!','おいしいです！'],
+ ['(택시) 이 주소로 가주세요','코노 쥬-쇼 마데 오네가이시마스','To this address, please','この住所までお願いします\n大阪市中央区松屋町住吉1-4\nアプリーレ松屋町'],
+];
+const box=document.getElementById('phr');
+P.forEach(p=>{ const b=document.createElement('button'); b.innerHTML=`<span class="k">${esc(p[0])}</span><span class="r">${esc(p[1])}</span><span class="e">${esc(p[2])}</span>`;
+  b.onclick=()=>{ const sh=document.getElementById('sheet'), m=document.getElementById('modal');
+    sh.innerHTML=`<div class="bigjp">${esc(p[3]).replace(/\n/g,'<br>')}</div><p class="note" style="text-align:center">${esc(p[0])} · ${esc(p[1])}</p><div class="sheetbtns"><button class="btn primary" id="jpClose">닫기</button></div>`;
+    m.classList.add('show'); m.setAttribute('aria-hidden','false');
+    document.getElementById('jpClose').onclick=()=>{ m.classList.remove('show'); m.setAttribute('aria-hidden','true'); }; };
+  box.appendChild(b); });
+const L={
+ res:['라피트 왕복 (클룩 46,400원)','숙소 4박 (에어비앤비 245,593원)','가와토 12/18 12:30 예약 확인','히키니쿠토 코메 12/18 저녁 시간 등록','하루카스 300 온라인 티켓','eSIM 설치 (출국 전!)','ICOCA 실물 카드 사기 (공항)','라피트 도착날 좌석 지정'],
+ eat:['우동 (기타타케)','스시 (토후지)','장어 (가와토)','규카츠','오코노미야키','타코야키','쿠시카츠','함바그 (히키니쿠토 코메)','맛있는 커피','디저트 (모토커피 티라미수 등)','리쿠로 치즈케이크'],
+ shot:['후시미 이나리 센본도리이','청수사 나무 무대 전망','다쓰미바시 · 시라카와 야경','폰토초 등불 골목','도톤보리 글리코 간판','하루카스 300 야경','중앙공회당 프로젝션 매핑','둘이 같이 찍은 사진 한 장씩 매일'],
+ pack:['여권','엔화 현금 (공항 수령)','신한 SOL트래블 카드','eSIM QR','저렴한 수건 (숙소 1인 1세트)','칫솔 · 치약','우산 (19~20일 비 예보)','코트 · 목도리','편한 운동화','보조배터리','멀티어댑터 (일본은 11자 콘센트)','동전지갑','상비약']
+};
+T.ck=T.ck||{}; T.shop=T.shop||[]; T.ex=T.ex||[]; if(!T.rate) T.rate=950;
+function ckList(id,items,key){ const el=document.getElementById(id); el.innerHTML='';
+  items.forEach((t,i)=>{ const k=key+':'+t; const lb=document.createElement('label'); const on=!!T.ck[k]; lb.className=on?'done':'';
+    lb.innerHTML=`<input type="checkbox" ${on?'checked':''}><span>${esc(t)}</span>`+(key==='shop'?`<button class="btn" style="margin-left:auto;padding:2px 8px" data-del>삭제</button>`:'');
+    lb.querySelector('input').onchange=e=>{ T.ck[k]=e.target.checked; lb.className=e.target.checked?'done':''; put(); };
+    const d=lb.querySelector('[data-del]'); if(d) d.onclick=e=>{ e.preventDefault(); T.shop.splice(i,1); delete T.ck[k]; put(); ckList(id,T.shop,'shop'); };
+    el.appendChild(lb); }); }
+ckList('ck-res',L.res,'res'); ckList('ck-eat',L.eat,'eat'); ckList('ck-shot',L.shot,'shot'); ckList('ck-pack',L.pack,'pack'); ckList('ck-shop',T.shop,'shop');
+document.getElementById('shopAdd').onclick=()=>{ const v=document.getElementById('shopIn').value.trim(); if(!v) return; T.shop.push(v); put(); document.getElementById('shopIn').value=''; ckList('ck-shop',T.shop,'shop'); };
+const FIX=[['숙소 4박 (에어비앤비)',245593,'KRW'],['라피트 왕복 (클룩)',46400,'KRW']];
+const rateIn=document.getElementById('exRate'); rateIn.value=T.rate;
+rateIn.onchange=()=>{ const v=parseFloat(rateIn.value); if(v>0){ T.rate=v; put(); renderEx(); } };
+function renderEx(){ const el=document.getElementById('exList'); el.innerHTML=''; let jpy=0, krw=0;
+  FIX.forEach(f=>{ krw+=f[1]; const d=document.createElement('div'); d.innerHTML=`<span>${esc(f[0])} <small class="note">예약</small></span><span>${f[1].toLocaleString()}원</span>`; el.appendChild(d); });
+  T.ex.forEach((x,i)=>{ if(x.c==='JPY') jpy+=x.a; else krw+=x.a; const d=document.createElement('div');
+    d.innerHTML=`<span>${esc(x.n)}</span><span>${x.a.toLocaleString()}${x.c==='JPY'?'엔':'원'} <button data-i>✕</button></span>`;
+    d.querySelector('button').onclick=()=>{ T.ex.splice(i,1); put(); renderEx(); }; el.appendChild(d); });
+  const total=Math.round(krw+jpy*T.rate/100);
+  document.getElementById('exTot').innerHTML=`<span>엔 지출 ${jpy.toLocaleString()}엔 · 원 지출 ${krw.toLocaleString()}원</span><span>총 약 <b>${total.toLocaleString()}원</b> <small class="note">(2명 합계, 1인 ${Math.round(total/2).toLocaleString()}원)</small></span>`; }
+document.getElementById('exAdd').onclick=()=>{ const n=document.getElementById('exName').value.trim()||'지출'; const a=parseInt(String(document.getElementById('exAmt').value).replace(/[^0-9]/g,''),10);
+  if(!a) return; T.ex.push({n,a,c:document.getElementById('exCur').value}); put(); document.getElementById('exName').value=''; document.getElementById('exAmt').value=''; renderEx(); };
+renderEx();
+})();
+
+// ---- tabs & edit toggle ----
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + b.dataset.view));
+  if (b.dataset.view === 'plan') location.hash = ''; else history.replaceState(null, '', '#' + b.dataset.view);
+  window.scrollTo(0, 0);
+});
+$('#editToggle').onclick = () => { const on = !document.body.classList.contains('editing'); document.body.classList.toggle('editing', on); $('#editToggle').setAttribute('aria-pressed', on); $('#editToggle').textContent = on ? '편집 끝' : '편집'; };
+
+// ---- start ----
+const todayIdx = state.days.findIndex(d => d.date === new Date().toISOString().slice(0, 10));
+if (todayIdx >= 0) dayIdx = todayIdx;
+renderPlan(); renderFood();
+if (location.hash === '#food') document.querySelector('nav.tabs [data-view="food"]').click();
+if (location.hash === '#info') document.querySelector('nav.tabs [data-view="info"]').click();
+if (location.hash === '#tools') document.querySelector('nav.tabs [data-view="tools"]').click();
+const restoreLocal = () => { try{ const raw = localStorage.getItem(LS); if (raw){ const d = JSON.parse(raw); if (d && d.s && d.s.days){ state = d.s; if (!artifactApi) saved = JSON.parse(JSON.stringify(d.s)); renderPlan(); if (d.p){ dirty = true; $('#savebar').classList.add('show'); $('#saveMsg').textContent = '저장 안 한 수정이 있어요'; } } } }catch(e){} };
+let tries = 0;
+(function connect(){
+  const c = window.claude;
+  if (c && typeof c.use === 'function'){ c.use('artifact').then(a => { artifactApi = a; restoreLocal(); }).catch(() => restoreLocal()); return; }
+  if (++tries < 20) setTimeout(connect, 300); else restoreLocal();
+})();
+})();
+</script>
+</body>
+</html>
